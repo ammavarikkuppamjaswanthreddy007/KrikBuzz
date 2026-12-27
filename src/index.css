@@ -1,0 +1,1194 @@
+@import "tailwindcss";
+
+/* ============================================================================
+   KRIKBUZZ LIVE — ROYAL BLACK & ROYAL PLATINUM DESIGN TOKENS
+   ============================================================================ */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --rb-bg: #030814;
+  --rb-bg-secondary: #081326;
+  --rb-card: rgba(13, 26, 48, 0.84);
+  --rb-elevated: rgba(20, 36, 64, 0.88);
+  --rb-accent: #168BFF;
+  --rb-accent-electric: #087BFF;
+  --rb-accent-royal: #4B7BFF;
+  --rb-accent-neon: #168BFF;
+  --rb-accent-hover: #359CFF;
+  --rb-accent-soft: rgba(22, 139, 255, 0.15);
+  --rb-accent-border: rgba(22, 139, 255, 0.42);
+  --rb-accent-2: #83CFFF;
+  --rb-text: #F5F8FF;
+  --rb-text-body: #DFE7F3;
+  --rb-text-muted: #C0CCDD;
+  --rb-border: #243B5C;
+  --rb-border-strong: #32507C;
+  --rb-live: #F05260;
+  --rb-live-bg: rgba(240, 82, 96, 0.16);
+  --rb-live-border: rgba(240, 82, 96, 0.52);
+  --rb-shadow: 0 8px 26px rgba(1, 4, 12, 0.56);
+  --rb-shadow-hover: 0 14px 34px rgba(1, 4, 12, 0.68), 0 0 0 1px rgba(22, 139, 255, 0.36), 0 0 20px rgba(8, 123, 255, 0.16);
+  --rb-nav-bg: rgba(3, 8, 20, 0.90);
+  --rb-subnav-bg: rgba(8, 19, 38, 0.88);
+  --rb-scrollbar: #243B5C;
+  --rb-scrollbar-hover: #168BFF;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --rb-bg: #F1F3F6;
+  --rb-bg-secondary: #E8ECF2;
+  --rb-card: #FFFFFF;
+  --rb-elevated: #F7F8FA;
+  --rb-accent: #315FEA;
+  --rb-accent-hover: #254ED2;
+  --rb-accent-soft: rgba(49, 95, 234, 0.10);
+  --rb-accent-border: rgba(49, 95, 234, 0.35);
+  --rb-accent-2: #527DAF;
+  --rb-text: #172033;
+  --rb-text-body: #2C374F;
+  --rb-text-muted: #657187;
+  --rb-border: #D9DFE8;
+  --rb-border-strong: #C3CCD9;
+  --rb-live: #D93645;
+  --rb-live-bg: rgba(217, 54, 69, 0.10);
+  --rb-live-border: rgba(217, 54, 69, 0.38);
+  --rb-shadow: 0 2px 12px rgba(23, 32, 51, 0.06);
+  --rb-shadow-hover: 0 8px 24px rgba(23, 32, 51, 0.10), 0 0 0 1px rgba(49, 95, 234, 0.18);
+  --rb-nav-bg: rgba(16, 23, 37, 0.95);
+  --rb-subnav-bg: rgba(247, 248, 250, 0.92);
+  --rb-scrollbar: #C3CCD9;
+  --rb-scrollbar-hover: #527DAF;
+}
+
+@theme {
+  --color-canvas: var(--rb-bg);
+  --color-surface: var(--rb-card);
+  --color-surface-subtle: var(--rb-elevated);
+  --color-surface-tint: var(--rb-bg-secondary);
+  --color-rule-light: var(--rb-border);
+  --color-rule-strong: var(--rb-border-strong);
+  --color-ink-primary: var(--rb-text);
+  --color-ink-secondary: var(--rb-text-body);
+  --color-ink-muted: var(--rb-text-muted);
+
+  --color-navy-950: #080B10;
+  --color-navy-900: #101725;
+  --color-navy-800: #171F2C;
+  --color-navy-rule: #2B3543;
+
+  --color-pitch: #4B7BFF;
+  --color-pitch-hover: #315FEA;
+  --color-pitch-bright: #83CFFF;
+  --color-pitch-tint: rgba(75, 123, 255, 0.14);
+  --color-pitch-border: rgba(75, 123, 255, 0.4);
+
+  --color-amber-signal: #83CFFF;
+  --color-amber-bright: #4B7BFF;
+  --color-amber-tint: rgba(131, 207, 255, 0.12);
+  --color-amber-border: rgba(131, 207, 255, 0.35);
+
+  --font-heading: "Barlow Condensed", "Space Grotesk", "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Space Grotesk", "Inter", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--rb-bg);
+    color: var(--rb-text);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    scroll-behavior: smooth;
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+
+  body {
+    background-color: var(--rb-bg);
+    color: var(--rb-text);
+    font-size: 15px;
+    line-height: 1.5;
+    letter-spacing: -0.006em;
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+
+  /* Motorsport-inspired display font strictly for prominent headings & brand wordmark.
+     Body copy, nav, buttons, scores, tables, commentary, and small panel titles stay untouched. */
+  h1 {
+    font-family: var(--font-heading);
+    letter-spacing: 0.025em;
+    line-height: 1.04;
+  }
+
+  h2 {
+    font-family: var(--font-sans);
+  }
+
+  h2[class*="text-[18px]"],
+  h2[class*="text-[19px]"],
+  h2[class*="text-[20px]"],
+  h2[class*="text-[22px]"],
+  h2[class*="text-[24px]"],
+  h2[class*="text-[26px]"],
+  h2[class*="text-[27px]"],
+  h2[class*="text-[28px]"],
+  h2[class*="text-[30px]"],
+  h2[class*="text-[32px]"] {
+    font-family: var(--font-heading);
+    letter-spacing: 0.028em;
+    line-height: 1.06;
+  }
+
+  ::selection {
+    background-color: var(--rb-accent-soft);
+    color: var(--rb-text);
+  }
+
+  button,
+  a {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--rb-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Royal dark-glass surfaces (let the single fixed neon "7" peek softly through in Dark Mode) */
+.glass-light {
+  background: var(--rb-card);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--rb-border);
+  box-shadow: var(--rb-shadow);
+  transition: background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+}
+
+.glass-light-hover:hover {
+  background: var(--rb-elevated);
+  border-color: var(--rb-accent-border);
+  box-shadow: var(--rb-shadow-hover);
+  transform: translateY(-2px);
+}
+
+.glass-dark {
+  background: linear-gradient(160deg, rgba(8, 19, 38, 0.90) 0%, rgba(3, 8, 20, 0.92) 100%);
+  border-color: #243B5C;
+}
+
+.glass-dark-card {
+  background: rgba(13, 26, 48, 0.86);
+  border: 1px solid #243B5C;
+  box-shadow: 0 8px 24px rgba(1, 4, 12, 0.48);
+}
+
+.glass-nav {
+  background: var(--rb-nav-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.glass-subnav {
+  background: var(--rb-subnav-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Broadcast tabular numerals for scores, rates, overs, and tables */
+.num-tabular {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Restrained transition helper */
+.ui-transition {
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-duration: 180ms;
+}
+
+/* Subtle Royal scrollbars */
+.scroll-slim {
+  scrollbar-width: thin;
+  scrollbar-color: var(--rb-scrollbar) transparent;
+}
+.scroll-slim::-webkit-scrollbar {
+  height: 5px;
+  width: 5px;
+}
+.scroll-slim::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scroll-slim::-webkit-scrollbar-thumb {
+  background-color: var(--rb-scrollbar);
+  border-radius: 3px;
+}
+.scroll-slim::-webkit-scrollbar-thumb:hover {
+  background-color: var(--rb-scrollbar-hover);
+}
+
+/* Subtle loading pulse */
+@keyframes skeletonPulse {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+.animate-skeleton {
+  animation: skeletonPulse 1.5s ease-in-out infinite;
+}
+
+/* Royal Crimson LIVE indicator pulse */
+@keyframes livePulse {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 rgba(240, 82, 96, 0.65);
+  }
+  50% {
+    opacity: 0.92;
+    box-shadow: 0 0 0 5px rgba(240, 82, 96, 0);
+  }
+}
+@keyframes liveBadgeGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(240, 82, 96, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 10px 1px rgba(240, 82, 96, 0.4);
+  }
+}
+.animate-live-dot {
+  animation: livePulse 1.6s ease-out infinite;
+}
+.animate-live-glow {
+  animation: liveBadgeGlow 2.4s ease-in-out infinite;
+}
+
+/* Hide scrollbars cleanly where custom rail scroll exists */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Realistic, restrained cricket-broadcast delivery animations (ball, pitch, stumps & bails only) */
+@keyframes cricketStripFade {
+  0% { opacity: 0.85; }
+  100% { opacity: 1; }
+}
+
+/* Realistic low trajectory with good-length pitch bounce (bowler x=18 -> bounce x=106 -> crease x=144) */
+@keyframes pitchBallDot {
+  0%   { transform: translate(0px, 0px); opacity: 0.95; }
+  58%  { transform: translate(88px, 12px); opacity: 1; }
+  100% { transform: translate(124px, 4px); opacity: 0.9; }
+}
+@keyframes pitchShadowDot {
+  0%   { transform: translate(0px, 0px) scaleX(0.9); opacity: 0.28; }
+  58%  { transform: translate(88px, 0px) scaleX(1.25); opacity: 0.5; }
+  100% { transform: translate(124px, 0px) scaleX(1); opacity: 0.34; }
+}
+
+/* Straight low delivery hitting the stumps (bowled / hit wicket ONLY) */
+@keyframes pitchBallBowled {
+  0%   { transform: translate(0px, 0px); opacity: 0.95; }
+  55%  { transform: translate(88px, 12px); opacity: 1; }
+  88%  { transform: translate(134px, 5px); opacity: 1; }
+  100% { transform: translate(138px, 7px); opacity: 0.45; }
+}
+@keyframes pitchShadowBowled {
+  0%   { transform: translate(0px, 0px) scaleX(0.9); opacity: 0.26; }
+  55%  { transform: translate(88px, 0px) scaleX(1.25); opacity: 0.52; }
+  88%  { transform: translate(134px, 0px) scaleX(1.05); opacity: 0.42; }
+  100% { transform: translate(138px, 0px) scaleX(1); opacity: 0.25; }
+}
+
+/* FOUR: low pitch bounce followed by skimming ground shot toward the boundary rope */
+@keyframes pitchBallFour {
+  0%   { transform: translate(0px, 0px); opacity: 0.95; }
+  40%  { transform: translate(84px, 12px); opacity: 1; }
+  56%  { transform: translate(122px, 8px); opacity: 1; }
+  100% { transform: translate(190px, 12px); opacity: 0.85; }
+}
+@keyframes pitchShadowFour {
+  0%   { transform: translate(0px, 0px) scaleX(0.9); opacity: 0.26; }
+  40%  { transform: translate(84px, 0px) scaleX(1.25); opacity: 0.48; }
+  56%  { transform: translate(122px, 0px) scaleX(1.1); opacity: 0.42; }
+  100% { transform: translate(190px, 0px) scaleX(1.15); opacity: 0.3; }
+}
+@keyframes pitchFourTrack {
+  0%   { stroke-dasharray: 72; stroke-dashoffset: 72; opacity: 0; }
+  52%  { stroke-dasharray: 72; stroke-dashoffset: 72; opacity: 0; }
+  100% { stroke-dasharray: 72; stroke-dashoffset: 0; opacity: 0.72; }
+}
+
+/* SIX: realistic low bounce followed by a smooth, controlled arc clearing the boundary rope */
+@keyframes pitchBallSix {
+  0%   { transform: translate(0px, 0px); opacity: 0.95; }
+  38%  { transform: translate(84px, 12px); opacity: 1; }
+  54%  { transform: translate(122px, 7px); opacity: 1; }
+  78%  { transform: translate(158px, -11px); opacity: 1; }
+  100% { transform: translate(194px, -7px); opacity: 0.8; }
+}
+@keyframes pitchShadowSix {
+  0%   { transform: translate(0px, 0px) scaleX(0.9); opacity: 0.26; }
+  38%  { transform: translate(84px, 0px) scaleX(1.25); opacity: 0.48; }
+  54%  { transform: translate(122px, 0px) scaleX(1.05); opacity: 0.38; }
+  78%  { transform: translate(158px, 0px) scaleX(0.75); opacity: 0.16; }
+  100% { transform: translate(194px, 0px) scaleX(0.7); opacity: 0.12; }
+}
+@keyframes pitchSixTrack {
+  0%   { stroke-dasharray: 84; stroke-dashoffset: 84; opacity: 0; }
+  50%  { stroke-dasharray: 84; stroke-dashoffset: 84; opacity: 0; }
+  100% { stroke-dasharray: 84; stroke-dashoffset: 0; opacity: 0.65; }
+}
+
+/* Realistic stump & bail physics (triggered ONLY on bowled / hit-wicket impact) */
+@keyframes cricketStumpMiddle {
+  0%   { transform: rotate(0deg) translate(0, 0); }
+  100% { transform: rotate(15deg) translate(2px, 1px); }
+}
+@keyframes cricketStumpOff {
+  0%   { transform: rotate(0deg) translate(0, 0); }
+  100% { transform: rotate(22deg) translate(4px, 2px); }
+}
+@keyframes cricketBailFlyLeft {
+  0%   { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate(6px, -6px) rotate(36deg); opacity: 0.25; }
+}
+@keyframes cricketBailFlyRight {
+  0%   { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate(11px, -8px) rotate(58deg); opacity: 0.1; }
+}
+
+/* Subtle broadcast score settle (emerald for runs, amber for wickets) & commentary entrance */
+@keyframes cricketScoreSettle {
+  0%   { color: #2dd483; text-shadow: 0 0 12px rgba(45, 212, 131, 0.55); }
+  100% { color: inherit; text-shadow: none; }
+}
+@keyframes cricketWicketFlash {
+  0%   { color: #fcd34d; text-shadow: 0 0 14px rgba(244, 185, 66, 0.7); }
+  100% { color: inherit; text-shadow: none; }
+}
+.cricket-wicket-flash {
+  animation: cricketWicketFlash 1400ms ease-out both;
+}
+@keyframes cricketCommEnter {
+  0%   { opacity: 0; transform: translateY(-3px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.cricket-event-strip {
+  animation: cricketStripFade 200ms ease-out both;
+}
+.pitch-ball-dot {
+  animation: pitchBallDot 680ms cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+.pitch-shadow-dot {
+  animation: pitchShadowDot 680ms cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+.pitch-ball-bowled {
+  animation: pitchBallBowled 620ms cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+.pitch-shadow-bowled {
+  animation: pitchShadowBowled 620ms cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+.pitch-ball-four {
+  animation: pitchBallFour 1150ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.pitch-shadow-four {
+  animation: pitchShadowFour 1150ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.pitch-four-track {
+  animation: pitchFourTrack 1150ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.pitch-ball-six {
+  animation: pitchBallSix 1220ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.pitch-shadow-six {
+  animation: pitchShadowSix 1220ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.pitch-six-track {
+  animation: pitchSixTrack 1220ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.cricket-stump-middle {
+  transform-origin: 152px 35px;
+  animation: cricketStumpMiddle 280ms 515ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.cricket-stump-off {
+  transform-origin: 156px 35px;
+  animation: cricketStumpOff 310ms 525ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.cricket-bail-left {
+  transform-origin: 150px 18px;
+  animation: cricketBailFlyLeft 540ms 515ms ease-out both;
+}
+.cricket-bail-right {
+  transform-origin: 154px 18px;
+  animation: cricketBailFlyRight 580ms 520ms ease-out both;
+}
+.cricket-score-pop {
+  animation: cricketScoreSettle 900ms ease-out both;
+}
+.font-tagline {
+  font-family: "Barlow Condensed", "Inter", system-ui, -apple-system, sans-serif;
+}
+
+.cricket-comm-enter {
+  animation: cricketCommEnter 220ms ease-out both;
+}
+
+@keyframes miniDelivery {
+  0% { transform: translate(0px, -1px); opacity: 0.9; }
+  62% { transform: translate(38px, 2px); opacity: 1; }
+  100% { transform: translate(56px, -1px); opacity: 0.9; }
+}
+@keyframes miniDotStop {
+  0% { transform: translate(0px, 0px); opacity: 0.9; }
+  65% { transform: translate(34px, 2px); opacity: 1; }
+  100% { transform: translate(38px, 2px); opacity: 0.8; }
+}
+@keyframes miniDotRipple {
+  0% { r: 2; opacity: 0.7; }
+  100% { r: 9; opacity: 0; }
+}
+@keyframes miniSingleSlide {
+  0% { transform: translateX(0px); opacity: 0.4; }
+  100% { transform: translateX(46px); opacity: 1; }
+}
+@keyframes miniDoubleShuttleA {
+  0% { transform: translateX(0px); }
+  50% { transform: translateX(34px); }
+  100% { transform: translateX(2px); }
+}
+@keyframes miniDoubleShuttleB {
+  0% { transform: translateX(34px); }
+  50% { transform: translateX(0px); }
+  100% { transform: translateX(32px); }
+}
+@keyframes miniFourGlide {
+  0% { transform: translate(0px, 0px); }
+  40% { transform: translate(42px, 1px); }
+  100% { transform: translate(78px, 0px); opacity: 0.9; }
+}
+@keyframes miniFourTrack {
+  0% { stroke-dasharray: 82; stroke-dashoffset: 82; opacity: 0.4; }
+  100% { stroke-dasharray: 82; stroke-dashoffset: 0; opacity: 1; }
+}
+@keyframes miniSixArc {
+  0% { transform: translate(0px, 0px); }
+  45% { transform: translate(40px, -10px) scale(1.1); }
+  100% { transform: translate(82px, -5px) scale(0.95); opacity: 0.85; }
+}
+@keyframes miniSixBurst {
+  0% { opacity: 0; transform: scale(0.4); }
+  60% { opacity: 0; transform: scale(0.4); }
+  85% { opacity: 1; transform: scale(1.15); }
+  100% { opacity: 0.4; transform: scale(1); }
+}
+@keyframes miniLbwShield {
+  0% { opacity: 0; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.05); }
+  100% { opacity: 0.9; transform: scale(1); }
+}
+@keyframes miniCaughtLob {
+  0% { transform: translate(0px, 0px); }
+  55% { transform: translate(34px, -7px); }
+  100% { transform: translate(62px, -2px); opacity: 0.95; }
+}
+@keyframes miniRunoutDart {
+  0% { transform: translateX(62px); opacity: 0.9; }
+  100% { transform: translateX(0px); opacity: 1; }
+}
+@keyframes miniWideDrift {
+  0% { transform: translate(0px, 0px); }
+  100% { transform: translate(58px, 6px); opacity: 0.9; }
+}
+@keyframes miniNoBallFlash {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+.anim-dot-ball { animation: miniDotStop 560ms ease-out both; }
+.anim-dot-ripple { animation: miniDotRipple 700ms 340ms ease-out both; }
+.anim-single-ball { animation: miniSingleSlide 640ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.anim-double-a { animation: miniDoubleShuttleA 920ms ease-in-out both; }
+.anim-double-b { animation: miniDoubleShuttleB 920ms ease-in-out both; }
+.anim-four-ball { animation: miniFourGlide 720ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+.anim-four-track { animation: miniFourTrack 680ms ease-out both; }
+.anim-six-ball { animation: miniSixArc 880ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+.anim-six-burst { transform-origin: 90px 7px; animation: miniSixBurst 950ms ease-out both; }
+.anim-lbw-shield { transform-origin: 64px 10px; animation: miniLbwShield 620ms 280ms ease-out both; }
+.anim-caught-ball { animation: miniCaughtLob 760ms ease-out both; }
+.anim-runout-dart { animation: miniRunoutDart 520ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.anim-wide-ball { animation: miniWideDrift 640ms ease-out both; }
+.anim-noball-flash { animation: miniNoBallFlash 420ms ease-in-out 2 both; }
+
+@keyframes pageLoaderSweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(320%); }
+}
+@keyframes cricketBallSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+.page-loader-bar {
+  animation: pageLoaderSweep 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.cricket-ball-spin {
+  animation: cricketBallSpin 1.15s linear infinite;
+}
+
+/* Championship victory confetti burst (natural top-down paper drift, auto-stopped via timer) */
+@keyframes confettiFall {
+  0% {
+    transform: translate3d(0, -18px, 0) rotateZ(0deg) rotateX(0deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--drift-x, 24px), 108vh, 0) rotateZ(var(--spin-deg, 540deg)) rotateX(360deg);
+    opacity: 0;
+  }
+}
+@keyframes victoryBannerIn {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes tabFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes trophyPop {
+  0% {
+    transform: scale(0.75) rotate(-8deg);
+    opacity: 0;
+  }
+  55% {
+    transform: scale(1.08) rotate(3deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+@keyframes trophyGlow {
+  0%, 100% {
+    box-shadow: 0 0 18px rgba(244, 185, 66, 0.28);
+  }
+  50% {
+    box-shadow: 0 0 32px rgba(244, 185, 66, 0.52);
+  }
+}
+@keyframes overCompletePulse {
+  0% {
+    background-color: rgba(15, 138, 79, 0.14);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.kbz-tab-enter {
+  animation: tabFadeIn 220ms ease-out both;
+}
+.kbz-innings-enter {
+  animation: tabFadeIn 200ms ease-out both;
+}
+.kbz-trophy-pop {
+  animation: trophyPop 520ms cubic-bezier(0.22, 1, 0.36, 1) both,
+    trophyGlow 2.4s ease-in-out 520ms infinite;
+}
+.kbz-over-complete {
+  animation: overCompletePulse 1600ms ease-out both;
+}
+
+/* ============================================================================
+   ROYAL BLACK & ROYAL PLATINUM — GLOBAL NON-INVASIVE VISUAL REMAP
+   Transforms every existing page consistently without modifying component logic.
+   ============================================================================ */
+
+/* ============================================================================
+   SINGLE FIXED GIANT TRANSPARENT NEON "7" WATERMARK (DARK MODE ONLY)
+   - Stationary behind ALL pages while content scrolls smoothly above it.
+   - Strictly hidden in Light Mode. Zero player silhouettes. Zero pointer blocking.
+   ============================================================================ */
+.kbz-fixed-seven-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse 52% 48% at 50% 50%, rgba(22, 139, 255, 0.14) 0%, transparent 72%),
+    radial-gradient(ellipse 36% 34% at 50% 48%, rgba(131, 207, 255, 0.08) 0%, transparent 65%);
+}
+.kbz-fixed-seven-glyph {
+  font-family: "Space Grotesk", "Inter", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(290px, 56vh, 500px);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  color: transparent;
+  background-image: linear-gradient(170deg, rgba(245, 248, 255, 0.42) 0%, rgba(131, 207, 255, 0.36) 42%, rgba(22, 139, 255, 0.24) 76%, rgba(8, 123, 255, 0.09) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-stroke: 1.75px rgba(131, 207, 255, 0.48);
+  filter: drop-shadow(0 0 22px rgba(22, 139, 255, 0.50)) drop-shadow(0 0 56px rgba(8, 123, 255, 0.28));
+  transform: translate(0, 2vh);
+}
+@media (max-width: 767px) {
+  .kbz-fixed-seven-glyph {
+    font-size: clamp(220px, 44vh, 340px);
+    transform: translate(0, 1vh);
+  }
+}
+:root[data-theme="light"] .kbz-fixed-seven-layer {
+  display: none !important;
+}
+
+/* Dark Mode surface remap — keep main & outer wrappers transparent so fixed "7" shows through */
+:root[data-theme="dark"] main,
+:root[data-theme="dark"] .bg-\[\#f3f5f8\],
+:root[data-theme="dark"] .bg-\[\#eef2f6\] {
+  background-color: transparent;
+}
+
+:root[data-theme="dark"] .bg-white,
+:root[data-theme="dark"] .bg-white\/90,
+:root[data-theme="dark"] .bg-white\/85,
+:root[data-theme="dark"] .bg-white\/80,
+:root[data-theme="dark"] .bg-white\/70,
+:root[data-theme="dark"] .bg-white\/60 {
+  background-color: var(--rb-card);
+}
+
+:root[data-theme="dark"] .bg-\[\#f8fafc\],
+:root[data-theme="dark"] .bg-\[\#f8fafc\]\/80,
+:root[data-theme="dark"] .bg-\[\#f1f5f9\],
+:root[data-theme="dark"] .bg-\[\#fefcf6\] {
+  background-color: var(--rb-elevated);
+}
+
+:root[data-theme="dark"] .hover\:bg-\[\#f8fafc\]:hover,
+:root[data-theme="dark"] .hover\:bg-white\/70:hover {
+  background-color: #243142;
+}
+
+/* Text ink remap in Dark Mode (high readability >= 7:1 on #141F31) */
+:root[data-theme="dark"] .text-\[\#0f1722\],
+:root[data-theme="dark"] .text-\[\#1e293b\],
+:root[data-theme="dark"] .text-\[\#0f1a2b\] {
+  color: var(--rb-text);
+}
+
+:root[data-theme="dark"] .text-\[\#334155\],
+:root[data-theme="dark"] .text-\[\#475569\] {
+  color: var(--rb-text-body);
+}
+
+:root[data-theme="dark"] .text-\[\#64748b\],
+:root[data-theme="dark"] .text-\[\#94a3b8\],
+:root[data-theme="dark"] .text-\[\#7f97b5\] {
+  color: var(--rb-text-muted);
+}
+
+:root[data-theme="dark"] .hover\:text-\[\#0f1722\]:hover {
+  color: var(--rb-text);
+}
+
+/* Borders & Dividers in Dark Mode */
+:root[data-theme="dark"] .border-\[\#e2e8f0\],
+:root[data-theme="dark"] .border-\[\#e2e8f0\]\/90,
+:root[data-theme="dark"] .border-\[\#e2e8f0\]\/80,
+:root[data-theme="dark"] .border-\[\#d6dde6\],
+:root[data-theme="dark"] .border-\[\#dce3ec\],
+:root[data-theme="dark"] .border-\[\#eef2f6\],
+:root[data-theme="dark"] .border-\[\#cbd5e1\] {
+  border-color: var(--rb-border);
+}
+
+:root[data-theme="dark"] .divide-\[\#eef2f6\] > :not(:last-child),
+:root[data-theme="dark"] .divide-\[\#e2e8f0\] > :not(:last-child),
+:root[data-theme="dark"] .divide-\[\#e2e8f0\]\/70 > :not(:last-child) {
+  border-color: var(--rb-border);
+}
+
+/* Form controls in Dark Mode */
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea {
+  background-color: var(--rb-elevated);
+  color: var(--rb-text);
+  border-color: var(--rb-border-strong);
+}
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder {
+  color: #93A6C2;
+}
+
+/* Preserve rich midnight-navy broadcast panels & footer in BOTH themes */
+.bg-\[\#0a121d\] { background-color: #030814; }
+.bg-\[\#0f1a2b\] { background-color: #081326; }
+.bg-\[\#16243a\] { background-color: #0D1A30; }
+.border-\[\#1d2d44\],
+.border-\[\#1f314a\],
+.border-\[\#1f314a\]\/80,
+.border-\[\#22334d\] { border-color: #243B5C; }
+
+/* Trophy & Stadium Homepage Hero (Dark Mode only — Light Mode uses clean platinum surface) */
+.kbz-trophy-hero {
+  position: relative;
+  overflow: hidden;
+  background-color: rgba(3, 8, 20, 0.72);
+  border-color: rgba(36, 59, 92, 0.9);
+}
+.kbz-trophy-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(95deg, #030814 0%, rgba(3, 8, 20, 0.86) 36%, rgba(8, 19, 38, 0.36) 64%, rgba(3, 8, 20, 0.12) 100%),
+    linear-gradient(180deg, rgba(3, 8, 20, 0.25) 0%, transparent 22%, transparent 78%, rgba(3, 8, 20, 0.72) 100%);
+  z-index: 1;
+}
+/* Light Mode: Restore original midnight-navy header/hero & multi-colour white + emerald tagline */
+:root[data-theme="light"] header.glass-nav {
+  background: rgba(15, 26, 43, 0.96);
+  border-color: rgba(31, 49, 74, 0.85);
+}
+:root[data-theme="light"] header.glass-nav nav a span.h-\[3px\] {
+  background-color: #1fb86c;
+}
+:root[data-theme="light"] .kbz-trophy-hero {
+  background: linear-gradient(155deg, #0f1a2b 0%, #0b1422 100%);
+  border-color: #1d2d44;
+  color: #f2f4f7;
+}
+:root[data-theme="light"] .kbz-trophy-hero::after {
+  display: none;
+}
+:root[data-theme="light"] .kbz-trophy-hero-img {
+  display: none;
+}
+:root[data-theme="light"] .kbz-trophy-hero h1 {
+  color: #ffffff !important;
+  text-shadow: none !important;
+  filter: none !important;
+}
+:root[data-theme="light"] .kbz-trophy-hero h1 span {
+  color: #2dd483 !important;
+}
+:root[data-theme="light"] .kbz-trophy-hero p {
+  color: #c3d0e0 !important;
+  filter: none !important;
+}
+:root[data-theme="light"] .kbz-trophy-hero a[href="/matches"] {
+  background: #16a35e !important;
+  box-shadow: none !important;
+}
+:root[data-theme="light"] .kbz-trophy-hero a[href="/matches"]:hover {
+  background: #1bb86b !important;
+}
+:root[data-theme="light"] .kbz-trophy-hero-secondary-btn {
+  background-color: #1a2a42 !important;
+  border-color: #2c4261 !important;
+  color: #ffffff !important;
+}
+.kbz-trophy-hero-img {
+  object-fit: contain;
+  object-position: right center;
+  opacity: 0.90;
+  mix-blend-mode: lighten;
+  filter: saturate(1.08) contrast(1.04);
+}
+/* Light-mode cricket stadium symbol (strictly hidden in Dark Mode) */
+.kbz-stadium-light-img {
+  display: none;
+}
+:root[data-theme="light"] .kbz-stadium-light-img {
+  display: block;
+  left: 40%;
+  right: auto;
+  top: 50%;
+  width: 58%;
+  height: 118%;
+  transform: translateY(-50%);
+  object-fit: cover;
+  object-position: 80% 52%;
+  opacity: 1;
+  mix-blend-mode: lighten;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.7) 26%, #000 44%, #000 92%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, #000 14%, #000 88%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.7) 26%, #000 44%, #000 92%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, #000 14%, #000 88%, transparent 100%);
+  mask-composite: intersect;
+}
+@media (max-width: 1023px) and (min-width: 768px) {
+  :root[data-theme="light"] .kbz-stadium-light-img {
+    left: 46%;
+    width: 54%;
+    height: 106%;
+    object-position: 78% 52%;
+    opacity: 0.85;
+  }
+}
+@media (max-width: 767px) {
+  .kbz-trophy-hero-img {
+    object-fit: cover;
+    object-position: 72% 22%;
+    opacity: 0.42;
+  }
+  :root[data-theme="light"] .kbz-stadium-light-img {
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    transform: none;
+    object-fit: cover;
+    object-position: 76% 52%;
+    opacity: 0.36;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+@keyframes kbzAiPanelIn {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.kbz-ai-panel-enter {
+  animation: kbzAiPanelIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Dark-mode readable accent links/badges (never dim navy on dark cards) */
+:root[data-theme="dark"] .text-\[\#0f8a4f\],
+:root[data-theme="dark"] .text-\[\#0c7542\] {
+  color: #83CFFF;
+}
+
+/* Signature Royal Blue Accent remap across BOTH Dark & Light themes (zero neon green!) */
+.bg-\[\#0f8a4f\],
+.bg-\[\#16a35e\],
+.bg-\[\#1fb86c\],
+.bg-\[\#1bb86b\],
+.bg-\[\#2dd483\],
+.bg-emerald-500,
+.bg-emerald-600 {
+  background-color: var(--rb-accent);
+}
+.hover\:bg-\[\#0c7542\]:hover,
+.hover\:bg-\[\#1bb86b\]:hover,
+.hover\:bg-\[\#192b46\]:hover {
+  background-color: var(--rb-accent-hover);
+}
+:root[data-theme="light"] .text-\[\#0f8a4f\],
+:root[data-theme="light"] .text-\[\#0c7542\] {
+  color: var(--rb-accent);
+}
+.text-\[\#2dd483\],
+.text-\[\#4ade80\],
+.text-\[\#6ee7a8\],
+.text-\[\#86efac\],
+.text-emerald-300,
+.text-emerald-400,
+.text-emerald-500,
+.text-emerald-600,
+.hover\:text-\[\#2dd483\]:hover {
+  color: var(--rb-accent-2);
+}
+.hover\:text-\[\#0f8a4f\]:hover,
+.hover\:text-\[\#0c7542\]:hover {
+  color: var(--rb-accent-2);
+}
+.border-\[\#0f8a4f\],
+.border-t-\[\#0f8a4f\],
+.border-l-\[\#0f8a4f\],
+.border-\[\#1fb86c\],
+.border-\[\#2dd483\],
+.border-emerald-500\/40,
+.border-emerald-500\/30,
+.border-emerald-500,
+.border-emerald-400,
+.hover\:border-\[\#0f8a4f\]:hover {
+  border-color: var(--rb-accent);
+}
+.bg-\[\#e8f6ef\],
+.bg-\[\#e8f6ef\]\/40,
+.bg-\[\#e8f6ef\]\/55,
+.bg-\[\#e8f6ef\]\/65,
+.bg-\[\#e8f6ef\]\/70,
+.bg-\[\#0d2f22\],
+.bg-\[\#0e2a20\],
+.bg-\[\#0b2f21\],
+.bg-\[\#0a3825\],
+.bg-\[\#0d3b27\],
+.bg-emerald-500\/10,
+.bg-emerald-500\/15 {
+  background-color: var(--rb-accent-soft);
+}
+.border-\[\#b6e3cb\],
+.border-\[\#1a6144\],
+.border-\[\#1fb86c\]\/70,
+.hover\:border-\[\#b6e3cb\]:hover {
+  border-color: var(--rb-accent-border);
+}
+.hover\:bg-\[\#e8f6ef\]:hover {
+  background-color: var(--rb-accent-soft);
+}
+
+/* Harmonize amber/cream/bronze panels (incl. Rank #3 badge) on Dark Mode */
+:root[data-theme="dark"] .bg-\[\#fef6e7\],
+:root[data-theme="dark"] .bg-\[\#fef6e7\]\/65,
+:root[data-theme="dark"] .bg-\[\#fef6e7\]\/85,
+:root[data-theme="dark"] .bg-\[\#fef6e7\]\/80,
+:root[data-theme="dark"] .bg-\[\#2a200b\],
+:root[data-theme="dark"] .bg-\[\#2f2209\],
+:root[data-theme="dark"] .bg-\[\#262010\],
+:root[data-theme="dark"] .bg-\[\#f8ece6\] {
+  background-color: rgba(22, 139, 255, 0.14);
+}
+:root[data-theme="dark"] .border-\[\#f2d49b\],
+:root[data-theme="dark"] .border-\[\#5d4514\],
+:root[data-theme="dark"] .border-\[\#614716\],
+:root[data-theme="dark"] .border-\[\#e3c6b6\] {
+  border-color: rgba(131, 207, 255, 0.35);
+}
+:root[data-theme="dark"] .text-\[\#9b6206\],
+:root[data-theme="dark"] .text-\[\#b87508\],
+:root[data-theme="dark"] .text-\[\#8a5504\],
+:root[data-theme="dark"] .text-\[\#f4b942\],
+:root[data-theme="dark"] .text-\[\#8a4b2a\] {
+  color: #83CFFF;
+}
+
+/* Soften Light Mode surfaces to Royal Platinum (#F1F3F6 / #E8ECF2 / #FFFFFF / #F7F8FA) */
+:root[data-theme="light"] main,
+:root[data-theme="light"] .bg-\[\#f3f5f8\] {
+  background-color: var(--rb-bg);
+}
+:root[data-theme="light"] .bg-\[\#eef2f6\],
+:root[data-theme="light"] .bg-\[\#f1f5f9\] {
+  background-color: var(--rb-bg-secondary);
+}
+:root[data-theme="light"] .bg-\[\#f8fafc\] {
+  background-color: var(--rb-elevated);
+}
+:root[data-theme="light"] .border-\[\#e2e8f0\],
+:root[data-theme="light"] .border-\[\#d6dde6\] {
+  border-color: var(--rb-border);
+}
+:root[data-theme="light"] .text-\[\#0f1722\] {
+  color: var(--rb-text);
+}
+:root[data-theme="light"] .text-\[\#64748b\] {
+  color: var(--rb-text-muted);
+}
+:root[data-theme="light"] .bg-\[\#0d2f22\] {
+  background-color: #1A2B4C;
+}
+:root[data-theme="light"] .text-\[\#2dd483\] {
+  color: #83CFFF;
+}
+
+/* Restrained secondary amber -> ice blue on Royal theme tabs & highlights */
+.border-t-\[\#b87508\] {
+  border-top-color: var(--rb-accent-2);
+}
+
+/* Ensure subtle elevated borders inside dark cards */
+:root[data-theme="dark"] .glass-light table thead tr {
+  background-color: #121A28;
+}
+:root[data-theme="dark"] .glass-light table tbody tr:hover {
+  background-color: rgba(75, 123, 255, 0.06);
+}
+
+/* Light-surface subtle gradients inside hero/sticky overflow fades */
+:root[data-theme="dark"] .from-white {
+  --tw-gradient-from: #171F2C;
+}
+:root[data-theme="dark"] .from-\[\#f8fafc\] {
+  --tw-gradient-from: #202B3A;
+}
+
+/* Motorsport display typography strictly for hero tagline & major headings */
+.font-heading,
+.font-tagline {
+  font-family: var(--font-heading);
+}
+
+/* Exclusive royal serif pairing strictly for homepage tagline:
+   "Every Ball. Every Moment. Every Fan." (Cinzel Decorative + PT Serif) */
+.kbz-hero-tagline-royal {
+  font-family: "PT Serif", Georgia, serif;
+  font-weight: 700;
+  letter-spacing: 0.012em;
+  line-height: 1.2;
+}
+.kbz-hero-tagline-cap {
+  font-family: "Cinzel Decorative", "PT Serif", Georgia, serif;
+  font-weight: 700;
+  font-size: 1.07em;
+  letter-spacing: 0.01em;
+}
+
+/* Hide the default OS mouse pointer completely when CricketBallCursor is active.
+   Only applied on fine-pointer desktop devices without reduced motion so touch
+   and accessibility users always keep a usable pointer. */
+@media (pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html.kbz-custom-cursor-active,
+  html.kbz-custom-cursor-active *,
+  html.kbz-custom-cursor-active *::before,
+  html.kbz-custom-cursor-active *::after,
+  html.kbz-custom-cursor-active input,
+  html.kbz-custom-cursor-active textarea,
+  html.kbz-custom-cursor-active select,
+  html.kbz-custom-cursor-active button,
+  html.kbz-custom-cursor-active a,
+  html.kbz-custom-cursor-active [role="button"],
+  html.kbz-custom-cursor-active [contenteditable="true"] {
+    cursor: none !important;
+  }
+}
+
+/* Futuristic Gemini AI Floating Orb Glow (subtle breathing outer halo) */
+@keyframes aiOrbPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.45), 0 8px 26px rgba(22, 139, 255, 0.38);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(75, 123, 255, 0), 0 10px 32px rgba(124, 58, 237, 0.55);
+  }
+}
+.kbz-ai-orb {
+  background: linear-gradient(135deg, #7C3AED 0%, #4B7BFF 52%, #168BFF 100%);
+  animation: aiOrbPulse 2.8s ease-in-out infinite;
+}
+.kbz-ai-orb:hover {
+  transform: scale(1.07);
+  box-shadow: 0 0 26px rgba(124, 58, 237, 0.55), 0 0 18px rgba(22, 139, 255, 0.45);
+}
+.kbz-ai-orb:active {
+  transform: scale(0.96);
+}
+
+@keyframes kbzRipple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.35);
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.1);
+    opacity: 0;
+  }
+}
+.kbz-cursor-ripple {
+  position: fixed;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1.5px solid var(--rb-accent);
+  background: rgba(75, 123, 255, 0.14);
+  pointer-events: none;
+  z-index: 9999;
+  animation: kbzRipple 360ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.kbz-confetti-piece {
+  animation: confettiFall var(--fall-dur, 3.6s) var(--fall-delay, 0s) cubic-bezier(0.22, 0.45, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+.kbz-victory-card {
+  animation: victoryBannerIn 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kbz-ai-panel-enter,
+  .kbz-ai-orb,
+  .kbz-cursor-ripple,
+  .kbz-tab-enter,
+  .kbz-innings-enter,
+  .kbz-trophy-pop,
+  .kbz-over-complete,
+  .kbz-confetti-piece,
+  .kbz-victory-card,
+  .anim-dot-ball,
+  .anim-dot-ripple,
+  .anim-single-ball,
+  .anim-double-a,
+  .anim-double-b,
+  .anim-four-ball,
+  .anim-four-track,
+  .anim-six-ball,
+  .anim-six-burst,
+  .anim-lbw-shield,
+  .anim-caught-ball,
+  .anim-runout-dart,
+  .anim-wide-ball,
+  .anim-noball-flash,
+  .page-loader-bar,
+  .cricket-ball-spin,
+  .cricket-event-strip,
+  .pitch-ball-dot,
+  .pitch-shadow-dot,
+  .pitch-ball-bowled,
+  .pitch-shadow-bowled,
+  .pitch-ball-four,
+  .pitch-shadow-four,
+  .pitch-four-track,
+  .pitch-ball-six,
+  .pitch-shadow-six,
+  .pitch-six-track,
+  .cricket-stump-middle,
+  .cricket-stump-off,
+  .cricket-bail-left,
+  .cricket-bail-right,
+  .cricket-score-pop,
+  .cricket-wicket-flash,
+  .animate-live-glow,
+  .cricket-comm-enter,
+  .animate-live-dot,
+  .animate-skeleton {
+    animation: none !important;
+    transition: none !important;
+  }
+}
