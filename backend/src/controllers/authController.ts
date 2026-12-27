@@ -26,7 +26,7 @@ function readCookie(req: Request, name: string): string | undefined {
 function setRecoveryCookie(res: Response, token: string, maxAgeSeconds: number): void {
   res.cookie(RECOVERY_COOKIE_NAME, token, {
     httpOnly: true,
-    sameSite: 'lax',
+    sameSite: env.isProduction ? 'none' : 'lax',
     secure: env.isProduction,
     path: '/api/auth/forgot-password',
     maxAge: maxAgeSeconds * 1000,
@@ -36,7 +36,7 @@ function setRecoveryCookie(res: Response, token: string, maxAgeSeconds: number):
 function clearRecoveryCookie(res: Response): void {
   res.clearCookie(RECOVERY_COOKIE_NAME, {
     httpOnly: true,
-    sameSite: 'lax',
+    sameSite: env.isProduction ? 'none' : 'lax',
     secure: env.isProduction,
     path: '/api/auth/forgot-password',
   });

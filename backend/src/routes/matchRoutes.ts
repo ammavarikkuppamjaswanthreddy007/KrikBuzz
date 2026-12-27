@@ -30,8 +30,8 @@ matchRoutes.get('/:id/chat', getMatchChat);
 matchRoutes.post('/:id/chat', requireAuth, postMatchChat);
 matchRoutes.post('/:id/balls/:ballId/ai-commentary', postBallAiCommentary);
 
-// Safe Demo-only chase restart endpoint (strictly rejects real SportScore & non-demo matches)
-matchRoutes.post('/:id/demo-reset', async (req, res, next) => {
+// Safe Demo-only chase restart endpoint (ADMIN only; rejects real SportScore & non-demo matches)
+matchRoutes.post('/:id/demo-reset', requireAuth, requireRole('ADMIN'), async (req, res, next) => {
   try {
     if (req.params.id !== LIVE_MATCH_ID) {
       res.status(400).json({ error: { message: 'Only the dedicated simulated demo match can be restarted.' } });

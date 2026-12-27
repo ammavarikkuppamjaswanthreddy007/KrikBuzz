@@ -19,11 +19,11 @@ export function SiteHeader() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     if (typeof document !== 'undefined') {
-      return document.documentElement.getAttribute('data-theme') === 'light'
-        ? 'light'
-        : 'dark';
+      return document.documentElement.getAttribute('data-theme') === 'dark'
+        ? 'dark'
+        : 'light';
     }
-    return 'dark';
+    return 'light';
   });
   const { isAuthenticated, user, logout } = useAuth();
   const { pathname } = useLocation();

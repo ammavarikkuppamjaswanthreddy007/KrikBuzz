@@ -166,10 +166,10 @@ export function FloatingAiAssistant() {
     void sendQuestion(input);
   }
 
-  // Minimized pill state (preserves conversation)
+  // Minimized pill state (preserves conversation; raised above Netlify promotional banner)
   if (isOpen && isMinimized) {
     return (
-      <div className="fixed bottom-5 right-5 z-50 flex items-center gap-1 rounded-full bg-gradient-to-r from-[#5B21B6] via-[#315FEA] to-[#168BFF] border border-[#83CFFF]/50 shadow-[0_8px_28px_rgba(75,123,255,0.42)] px-3.5 py-2 text-white">
+      <div className="fixed bottom-20 right-4 sm:right-5 z-[60] flex items-center gap-1 rounded-full bg-gradient-to-r from-[#5B21B6] via-[#315FEA] to-[#168BFF] border border-[#83CFFF]/50 shadow-[0_8px_28px_rgba(75,123,255,0.42)] px-3.5 py-2 text-white">
         <button
           type="button"
           onClick={() => setIsMinimized(false)}
@@ -195,7 +195,8 @@ export function FloatingAiAssistant() {
     );
   }
 
-  // Closed state: futuristic violet-to-electric-blue floating Gemini AI orb
+  // Closed state: futuristic violet-to-electric-blue floating JARVIS orb
+  // Raised to bottom-20 (z-[60]) so Netlify's bottom-right banner never covers it
   if (!isOpen) {
     return (
       <button
@@ -206,7 +207,7 @@ export function FloatingAiAssistant() {
         }}
         title="Ask JARVIS AI (Gemini)"
         aria-label="Open JARVIS AI assistant"
-        className="kbz-ai-orb fixed bottom-5 right-5 z-50 w-14 h-14 rounded-full border border-white/35 flex items-center justify-center text-white ui-transition group"
+        className="kbz-ai-orb fixed bottom-20 right-4 sm:right-5 z-[60] w-14 h-14 rounded-full border border-white/35 flex items-center justify-center text-white ui-transition group"
       >
         <span className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_30%_25%,rgba(255,255,255,0.35),transparent_60%)] pointer-events-none" />
         <CricketBatIcon className="relative w-7 h-7 text-white drop-shadow-[0_1px_6px_rgba(255,255,255,0.55)] group-hover:rotate-12 ui-transition" />
@@ -219,7 +220,7 @@ export function FloatingAiAssistant() {
     <div
       role="dialog"
       aria-label="JARVIS AI Assistant"
-      className="kbz-ai-panel-enter fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-50 w-[calc(100vw-2rem)] sm:w-[380px] h-[530px] max-h-[78vh] rounded-[16px] border border-[#4B7BFF]/60 shadow-[0_20px_56px_rgba(3,7,18,0.62),0_0_0_1px_rgba(124,58,237,0.28)] flex flex-col overflow-hidden"
+      className="kbz-ai-panel-enter fixed bottom-20 right-4 sm:right-5 z-[60] w-[calc(100vw-2rem)] sm:w-[380px] h-[520px] max-h-[calc(100vh-7.5rem)] rounded-[16px] border border-[#4B7BFF]/60 shadow-[0_20px_56px_rgba(3,7,18,0.62),0_0_0_1px_rgba(124,58,237,0.28)] flex flex-col overflow-hidden"
       style={{ backgroundColor: 'var(--rb-card)', color: 'var(--rb-text)' }}
     >
       {/* Gradient futuristic header */}
