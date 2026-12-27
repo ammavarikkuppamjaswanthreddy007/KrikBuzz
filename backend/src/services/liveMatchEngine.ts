@@ -43,6 +43,7 @@ export interface EngineBroadcastHooks {
     match: MatchRecord;
   }) => void;
   onMatchCompleted?: (payload: MatchCompletedPayload) => void;
+  hasViewers?: () => boolean;
   onOverSettled?: (payload: {
     matchId: string;
     overNumber: number;
@@ -563,6 +564,9 @@ export const liveMatchEngine = {
       `[live-engine] Starting simulated cricket engine for ${LIVE_MATCH_ID} (every ${DELIVERY_INTERVAL_MS / 1000}s)`
     );
     engineTimer = setInterval(() => {
+      // Skip database queries & writes when zero Socket.IO viewers are watching
+      // (protects Neon Free compute hours and Render Free CPU)
+      if (hooks.hasViewers && !hooks.hasViewers()) return;
       void this.tickOnce();
     }, DELIVERY_INTERVAL_MS);
   },

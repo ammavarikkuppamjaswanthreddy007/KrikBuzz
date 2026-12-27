@@ -1,0 +1,236 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                  String               @id @default(uuid())
+  name                String
+  handle              String               @unique
+  email               String               @unique
+  passwordHash        String
+  role                String               @default("FAN") // "FAN" | "ADMIN"
+  favoriteTeamCode    String               @default("IND")
+  points              Int                  @default(0)
+  accuracy            Float                @default(0)
+  streak              Int                  @default(0)
+  predictionsWon      Int                  @default(0)
+  predictionsTotal    Int                  @default(0)
+  badge               String?
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+
+  predictions         Prediction[]
+  overPredictions     OverPrediction[]
+  chatMessages        ChatMessage[]
+  passwordResetTokens PasswordResetToken[]
+  passwordResetOtps   PasswordResetOtp[]
+
+  @@index([points])
+  @@index([role])
+}
+
+model PasswordResetOtp {
+  id                String    @id @default(uuid())
+  userId            String
+  email             String
+  otpHash           String
+  attempts          Int       @default(0)
+  expiresAt         DateTime
+  usedAt            DateTime?
+  recoveryTokenHash String?   @unique
+  recoveryExpiresAt DateTime?
+  createdAt         DateTime  @default(now())
+
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([email, usedAt])
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Match {
+  id                 String           @id
+  slug               String           @unique
+  series             String
+  matchNumber        String
+  format             String           // "TEST" | "ODI" | "T20I" | "T20"
+  status             String           // "LIVE" | "UPCOMING" | "COMPLETED"
+  featured           Boolean          @default(false)
+  venue              String
+  city               String
+  dateLabel          String
+  startTimeLocal     String
+  toss               String?
+  umpiresJson        String?
+  referee            String?
+  statusNote         String
+  detailedSituation  String?
+  target             Int?
+  currentRunRate     Float?
+  requiredRunRate    Float?
+  runsNeeded         Int?
+  ballsRemaining     Int?
+  teamAId            String
+  teamAName          String
+  teamAShortName     String
+  teamACode          String
+  teamAAccentHex     String
+  teamARanking       Int?
+  teamACaptain       String?
+  teamBId            String
+  teamBName          String
+  teamBShortName     String
+  teamBCode          String
+  teamBAccentHex     String
+  teamBRanking       Int?
+  teamBCaptain       String?
+  activeInningsIndex Int?
+  playerOfTheMatch   String?
+  resultMargin       String?
+  currentCreaseJson  String?
+  scorecardsJson     String?
+  statsJson          String?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  innings            Innings[]
+  ballEvents         BallEvent[]
+  predictions        Prediction[]
+  overPredictions    OverPrediction[]
+  chatMessages       ChatMessage[]
+
+  @@index([status])
+  @@index([format])
+}
+
+model Innings {
+  id            String  @id @default(uuid())
+  matchId       String
+  inningsNumber Int
+  battingTeamId String
+  label         String
+  runs          Int
+  wickets       Int
+  overs         String
+  runRate       Float
+  declared      Boolean @default(false)
+  allOut        Boolean @default(false)
+
+  match         Match   @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@unique([matchId, inningsNumber])
+  @@index([matchId])
+}
+
+model BallEvent {
+  id            String   @id
+  matchId       String
+  seq           Int      @default(0)
+  inningsNumber Int      @default(2)
+  overLabel     String
+  overNumber    Int
+  ballNumber    Int
+  bowler        String
+  batter        String
+  outcome       String
+  runs          Int
+  batRuns       Int      @default(0)
+  extrasRuns    Int      @default(0)
+  isLegal       Boolean  @default(true)
+  overCompleted Boolean  @default(false)
+  isWicket      Boolean  @default(false)
+  isBoundary    Boolean  @default(false)
+  isMilestone   Boolean  @default(false)
+  headline      String
+  description   String
+  timestamp     String
+  winProbShift  String?
+  createdAt     DateTime @default(now())
+
+  match         Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@index([matchId, seq])
+  @@index([matchId, overNumber, ballNumber])
+}
+
+model OverPrediction {
+  id            String    @id @default(uuid())
+  matchId       String
+  userId        String
+  overNumber    Int
+  bucket        String
+  actualRuns    Int?
+  actualBucket  String?
+  pointsAwarded Int?
+  status        String    @default("PENDING")
+  createdAt     DateTime  @default(now())
+  settledAt     DateTime?
+
+  match         Match     @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, matchId, overNumber])
+  @@index([matchId, overNumber, status])
+  @@index([userId, createdAt])
+}
+
+model Prediction {
+  id               String   @id @default(uuid())
+  matchId          String
+  userId           String
+  pollId           String
+  question         String
+  category         String
+  selectedOptionId String
+  selectedLabel    String
+  pointsReward     Int      @default(150)
+  status           String   @default("PENDING")
+  isCorrect        Boolean?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  match            Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, matchId, pollId])
+  @@index([matchId, pollId])
+  @@index([userId])
+}
+
+model ChatMessage {
+  id        String   @id @default(uuid())
+  matchId   String
+  userId    String?
+  author    String
+  teamCode  String
+  text      String
+  isAnalyst Boolean  @default(false)
+  isPinned  Boolean  @default(false)
+  reactions Int      @default(0)
+  timestamp String
+  createdAt DateTime @default(now())
+
+  match     Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([matchId, createdAt])
+}

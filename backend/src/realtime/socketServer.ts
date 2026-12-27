@@ -4,7 +4,7 @@ import { Server as SocketIOServer } from 'socket.io';
 import { env } from '../config/env.js';
 import { prisma } from '../database/prisma.js';
 import { fanArenaService } from '../services/fanArenaService.js';
-import { liveMatchEngine } from '../services/liveMatchEngine.js';
+import { LIVE_MATCH_ID, liveMatchEngine } from '../services/liveMatchEngine.js';
 import { matchService } from '../services/matchService.js';
 import { overPredictionService } from '../services/overPredictionService.js';
 import {
@@ -404,6 +404,10 @@ export function initSocketServer(httpServer: HttpServer): SocketIOServer {
 
   // Wire Live Cricket Engine broadcasts into Socket.IO rooms
   liveMatchEngine.setHooks({
+    hasViewers: () => {
+      const room = io.sockets.adapter.rooms.get(`match:${LIVE_MATCH_ID}`);
+      return (room?.size ?? 0) > 0;
+    },
     onDelivery: ({ matchId, seq, ball, match }) => {
       io.to(`match:${matchId}`).emit('delivery:new', {
         matchId,

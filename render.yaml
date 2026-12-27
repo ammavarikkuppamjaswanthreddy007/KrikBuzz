@@ -4,8 +4,8 @@ services:
     runtime: node
     plan: free
     rootDir: backend
-    buildCommand: npm install --include=dev && npx prisma generate && npm run build
-    startCommand: npx prisma db push --skip-generate && npx tsx prisma/seed.ts && node dist/server.js
+    buildCommand: npm install --include=dev && npx prisma generate --schema prisma/schema.postgresql.prisma && npm run build
+    startCommand: npx prisma db push --schema prisma/schema.postgresql.prisma --skip-generate && npx tsx prisma/seed.ts && node dist/server.js
     healthCheckPath: /api/health
     autoDeploy: true
     envVars:
@@ -14,7 +14,7 @@ services:
       - key: PORT
         value: "10000"
       - key: DATABASE_URL
-        value: "file:./dev.db"
+        sync: false
       - key: CORS_ORIGINS
         sync: false
       - key: APP_BASE_URL

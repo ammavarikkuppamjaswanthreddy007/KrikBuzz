@@ -194,7 +194,15 @@ const SEED_CHAT = [
 ];
 
 async function main() {
-  console.log('[seed] Seeding Krikbuzz Live SQLite database...');
+  const existingMatches = await prisma.match.count();
+  if (existingMatches > 0 && process.env.SEED_FORCE !== 'true') {
+    console.log(
+      `[seed] Database already contains ${existingMatches} matches — skipping overwrite to preserve live match data (set SEED_FORCE=true to force).`
+    );
+    return;
+  }
+
+  console.log('[seed] Seeding Krikbuzz Live database...');
 
   // 1. Seed users (always hashed with bcrypt)
   const userIdsByHandle = new Map<string, string>();
