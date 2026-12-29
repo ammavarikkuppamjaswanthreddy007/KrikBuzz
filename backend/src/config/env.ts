@@ -17,12 +17,26 @@ if (Number.isNaN(port) || port <= 0) {
   throw new Error(`Invalid PORT environment variable: "${rawPort}"`);
 }
 
+function normalizeOrigin(raw: string): string {
+  const trimmed = raw.trim().replace(/\/+$/, '');
+  if (!trimmed) return '';
+  try {
+    return new URL(trimmed).origin.toLowerCase();
+  } catch {
+    return trimmed.toLowerCase();
+  }
+}
+
 const rawCorsOrigins =
   process.env.CORS_ORIGINS ?? 'http://localhost:5173,http://127.0.0.1:5173';
-const corsOrigins = rawCorsOrigins
-  .split(',')
-  .map((origin) => origin.trim())
-  .filter(Boolean);
+const corsOrigins = Array.from(
+  new Set(rawCorsOrigins.split(',').map(normalizeOrigin).filter(Boolean))
+);
+
+export function isAllowedCorsOrigin(origin?: string): boolean {
+  if (!origin) return true;
+  return corsOrigins.includes(normalizeOrigin(origin));
+}
 
 const envJwtSecret = process.env.JWT_SECRET?.trim();
 if (isProduction && !envJwtSecret) {

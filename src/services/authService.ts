@@ -1,4 +1,4 @@
-import { API_BASE_URL, API_TIMEOUT_MS } from '../config/api';
+import { API_BASE_URL, API_TIMEOUT_MS, IS_LOCAL_API_IN_PRODUCTION } from '../config/api';
 import { ApiError, apiRequest, type ApiEnvelope } from './apiClient';
 
 /**
@@ -26,6 +26,12 @@ async function recoveryRequest<T>(
   path: string,
   options: { method: 'GET' | 'POST'; body?: unknown }
 ): Promise<T> {
+  if (IS_LOCAL_API_IN_PRODUCTION) {
+    throw new ApiError(
+      'Frontend API URL is not configured for production: VITE_API_BASE_URL is still pointing to localhost.',
+      { code: 'MISCONFIGURED_API_URL', isNetworkError: true }
+    );
+  }
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), API_TIMEOUT_MS);
   try {

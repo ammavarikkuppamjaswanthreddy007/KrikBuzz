@@ -1,7 +1,7 @@
 import type { Server as HttpServer } from 'node:http';
 import jwt from 'jsonwebtoken';
 import { Server as SocketIOServer } from 'socket.io';
-import { env } from '../config/env.js';
+import { env, isAllowedCorsOrigin } from '../config/env.js';
 import { prisma } from '../database/prisma.js';
 import { fanArenaService } from '../services/fanArenaService.js';
 import { LIVE_MATCH_ID, liveMatchEngine } from '../services/liveMatchEngine.js';
@@ -169,7 +169,13 @@ export function broadcastChatMessage(matchId: string, message: unknown): void {
 export function initSocketServer(httpServer: HttpServer): SocketIOServer {
   const io = new SocketIOServer(httpServer, {
     cors: {
-      origin: env.corsOrigins,
+      origin(origin, callback) {
+        if (isAllowedCorsOrigin(origin)) {
+          callback(null, true);
+          return;
+        }
+        callback(new Error(`Socket.IO origin "${origin}" is not allowed by CORS policy.`));
+      },
       methods: ['GET', 'POST'],
       credentials: true,
     },

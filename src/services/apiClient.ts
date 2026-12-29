@@ -1,4 +1,4 @@
-import { API_BASE_URL, API_TIMEOUT_MS } from '../config/api';
+import { API_BASE_URL, API_TIMEOUT_MS, IS_LOCAL_API_IN_PRODUCTION } from '../config/api';
 
 export class ApiError extends Error {
   public readonly status: number;
@@ -50,6 +50,12 @@ export async function apiRequest<T>(
 
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
   const url = `${API_BASE_URL}${normalizedPath}`;
+  if (IS_LOCAL_API_IN_PRODUCTION) {
+    throw new ApiError(
+      'Frontend API URL is not configured for production: VITE_API_BASE_URL is still pointing to localhost. Set VITE_API_BASE_URL to your Render HTTPS backend URL in Netlify and trigger a redeploy.',
+      { code: 'MISCONFIGURED_API_URL', isNetworkError: true }
+    );
+  }
   const method = (rest.method ?? 'GET').toUpperCase();
   const maxRetries = method === 'GET' ? 2 : 0;
   const retryDelays = [400, 1000];

@@ -1,6 +1,6 @@
 import cors from 'cors';
 import express from 'express';
-import { env } from './config/env.js';
+import { isAllowedCorsOrigin } from './config/env.js';
 import { AppError, errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { apiRouter } from './routes/index.js';
 
@@ -20,11 +20,7 @@ export function createApp() {
     cors({
       origin(origin, callback) {
         // Allow server-to-server / curl requests with no Origin header
-        if (!origin) {
-          callback(null, true);
-          return;
-        }
-        if (env.corsOrigins.includes(origin)) {
+        if (isAllowedCorsOrigin(origin)) {
           callback(null, true);
           return;
         }

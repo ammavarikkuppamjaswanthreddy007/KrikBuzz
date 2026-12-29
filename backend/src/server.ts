@@ -12,11 +12,19 @@ async function bootstrap() {
 
   initSocketServer(httpServer);
 
-  httpServer.listen(env.port, () => {
+  const dbUrl = (process.env.DATABASE_URL ?? '').trim().toLowerCase();
+  const dbProvider =
+    dbUrl.startsWith('postgresql://') || dbUrl.startsWith('postgres://')
+      ? 'PostgreSQL'
+      : dbUrl.startsWith('file:')
+        ? 'SQLite'
+        : 'UnknownDB';
+
+  httpServer.listen(env.port, '0.0.0.0', () => {
     console.log(
-      `[krikbuzz-live-api] listening on http://localhost:${env.port} (${env.nodeEnv}) — SQLite/Prisma ${
+      `[krikbuzz-live-api] listening on 0.0.0.0:${env.port} (${env.nodeEnv}) — ${dbProvider}/Prisma ${
         dbReady ? 'CONNECTED' : 'UNAVAILABLE'
-      } · WebSockets READY`
+      } · WebSockets READY · CORS origins: ${env.corsOrigins.join(', ')}`
     );
 
     if (dbReady && process.env.DISABLE_LIVE_ENGINE !== 'true') {
