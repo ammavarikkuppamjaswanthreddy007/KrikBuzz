@@ -129,6 +129,7 @@ export function MatchesPage({
   const [realMatches, setRealMatches] = useState<MatchRecord[]>([]);
   const [realUpdated, setRealUpdated] = useState<string | null>(null);
   const [realExcludedCount, setRealExcludedCount] = useState<number>(0);
+  const [wsState, setWsState] = useState<'CONNECTED' | 'RECONNECTING' | 'DISCONNECTED'>('DISCONNECTED');
   const [realLoading, setRealLoading] = useState(false);
   const [realError, setRealError] = useState<string | null>(null);
 
@@ -162,13 +163,22 @@ export function MatchesPage({
           }
         })
         .catch((err) => {
-          if (!cancelled && !silent) {
-            setRealError(
-              err instanceof Error
-                ? err.message
-                : 'SportScore cricket API is currently unavailable. Please try again shortly.'
-            );
-            setRealMatches([]);
+          if (!cancelled) {
+            if (!silent) {
+              setRealError(
+                err instanceof Error
+                  ? err.message
+                  : 'SportScore cricket API is currently unavailable. Please try again shortly.'
+              );
+              setRealMatches([]);
+            } else {
+              // Keep displaying last received matches on transient refresh failure
+              setRealError(
+                err instanceof Error
+                  ? `${err.message} Showing last received data.`
+                  : 'Temporary refresh issue. Showing last received data.'
+              );
+            }
           }
         })
         .finally(() => {
@@ -185,23 +195,67 @@ export function MatchesPage({
       }
     }, 60_000);
 
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        loadReal(true);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
     // Receive pushed real-match updates immediately via Socket.IO without extra HTTP calls
     const socket = getRealtimeSocket();
+    const onConnect = () => {
+      if (cancelled) return;
+      setWsState('CONNECTED');
+      loadReal(true);
+    };
+    const onDisconnect = () => {
+      if (!cancelled) setWsState('DISCONNECTED');
+    };
+    const onReconnectAttempt = () => {
+      if (!cancelled) setWsState('RECONNECTING');
+    };
     const onRealMatchUpdated = (payload: { matchId: string; match: MatchRecord }) => {
       if (cancelled || !payload?.match) return;
       setRealMatches((prev) =>
         prev.some((m) => m.id === payload.matchId)
           ? prev.map((m) => (m.id === payload.matchId ? payload.match : m))
-          : prev
+          : [payload.match, ...prev]
       );
       setRealUpdated(payload.match.lastUpdated ?? new Date().toISOString());
+      setRealError(null);
     };
+    const onRealMatchesUpdated = (payload: {
+      matches: MatchRecord[];
+      fetchedAt?: string;
+      excludedCount?: number;
+    }) => {
+      if (cancelled || !Array.isArray(payload?.matches)) return;
+      setRealMatches(payload.matches);
+      setRealUpdated(payload.fetchedAt ?? new Date().toISOString());
+      if (typeof payload.excludedCount === 'number') {
+        setRealExcludedCount(payload.excludedCount);
+      }
+      setRealError(null);
+    };
+
+    if (socket.connected) setWsState('CONNECTED');
+    else setWsState('DISCONNECTED');
+    socket.on('connect', onConnect);
+    socket.on('disconnect', onDisconnect);
+    socket.io.on('reconnect_attempt', onReconnectAttempt);
     socket.on('real-match:updated', onRealMatchUpdated);
+    socket.on('real-matches:updated', onRealMatchesUpdated);
 
     return () => {
       cancelled = true;
       window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisibility);
+      socket.off('connect', onConnect);
+      socket.off('disconnect', onDisconnect);
+      socket.io.off('reconnect_attempt', onReconnectAttempt);
       socket.off('real-match:updated', onRealMatchUpdated);
+      socket.off('real-matches:updated', onRealMatchesUpdated);
     };
   }, [dataMode]);
 
@@ -496,6 +550,30 @@ export function MatchesPage({
                   <strong className="text-[#0f1722]">
                     International (Test, ODI &amp; T20I) and IPL Matches
                   </strong>
+                  <span
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] text-[10.5px] font-mono font-semibold ${
+                      wsState === 'CONNECTED'
+                        ? 'bg-[#e8f6ef] text-[#0c7542]'
+                        : wsState === 'RECONNECTING'
+                          ? 'bg-[#fef6e7] text-[#9b6206]'
+                          : 'bg-[#f1f5f9] text-[#475569]'
+                    }`}
+                  >
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        wsState === 'CONNECTED'
+                          ? 'bg-[#0f8a4f]'
+                          : wsState === 'RECONNECTING'
+                            ? 'bg-[#d97706]'
+                            : 'bg-[#94a3b8]'
+                      }`}
+                    />
+                    {wsState === 'CONNECTED'
+                      ? 'Live WS'
+                      : wsState === 'RECONNECTING'
+                        ? 'Reconnecting'
+                        : 'Polling'}
+                  </span>
                 </div>
                 <p className="mt-0.5 text-[12px] text-[#64748b]">
                   Cricket data:{' '}

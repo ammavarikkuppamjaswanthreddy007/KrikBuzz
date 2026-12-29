@@ -14,8 +14,11 @@ import {
 } from '../services/sportScoreService.js';
 import type { MatchRecord } from '../types/cricket.js';
 
-// Real SportScore room polling — aligned with SportScore Cache-Control: max-age=30
+// Real SportScore polling:
+// - Detail room polling: 30s (matches SportScore Cache-Control: max-age=30), only while watched
+// - Shared list polling: 60s (matches SportScore Cache-Control: max-age=60), only while >= 1 client connected
 const SPORTSCORE_POLL_MS = 30_000;
+const SPORTSCORE_LIST_POLL_MS = 60_000;
 const realRoomState = new Map<
   string,
   { fingerprint: string; status: MatchRecord['status']; seq: number }
@@ -23,17 +26,74 @@ const realRoomState = new Map<
 const frozenRealMatches = new Set<string>();
 let realPollTimer: NodeJS.Timeout | null = null;
 let realPollInFlight = false;
+let realListPollTimer: NodeJS.Timeout | null = null;
+let realListPollInFlight = false;
+let lastRealListFingerprint = '';
 
 function buildFingerprint(m: MatchRecord): string {
   const inn = m.innings.map((i) => `${i.battingTeamId}:${i.runs}/${i.wickets}(${i.overs})`).join('|');
   const scSig = (m.scorecards ?? [])
     .map((sc) => {
       const bat = sc.batters.reduce((sum, b) => sum + b.runs + b.balls, 0);
-      const bw = sc.bowlers.reduce((sum, b) => sum + b.wickets + b.runs, 0);
+      const bw = sc.bowlers.reduce(
+        (sum, b) => `${sum}|${b.overs}:${b.wickets}:${b.runs}`,
+        ''
+      );
       return `${sc.inningsNumber}:${sc.totalRuns}/${sc.wickets}(${sc.overs}):${bat}:${bw}`;
     })
     .join(',');
   return `${m.status}|${m.statusNote}|${inn}|${scSig}`;
+}
+
+function buildListFingerprint(matches: MatchRecord[]): string {
+  return matches
+    .map((m) => {
+      const inn = m.innings.map((i) => `${i.battingTeamId}:${i.runs}/${i.wickets}(${i.overs})`).join('|');
+      return `${m.id}:${m.status}:${m.statusNote}:${inn}`;
+    })
+    .join('||');
+}
+
+function ensureRealListPoller(io: SocketIOServer) {
+  if (realListPollTimer) return;
+  realListPollTimer = setInterval(async () => {
+    if (realListPollInFlight) return;
+    if (io.engine.clientsCount === 0) {
+      if (realListPollTimer) {
+        clearInterval(realListPollTimer);
+        realListPollTimer = null;
+      }
+      return;
+    }
+
+    realListPollInFlight = true;
+    try {
+      const data = await sportScoreService.listRealMatches(50);
+      const nextFp = buildListFingerprint(data.matches);
+      if (nextFp !== lastRealListFingerprint) {
+        lastRealListFingerprint = nextFp;
+        io.emit('real-matches:updated', {
+          matches: data.matches,
+          rawTotal: data.rawTotal,
+          excludedCount: data.excludedCount,
+          fetchedAt: data.fetchedAt,
+          cached: data.cached,
+        });
+      }
+    } catch (err) {
+      console.warn(
+        '[socket] SportScore list poll failed:',
+        err instanceof Error ? err.message : err
+      );
+      io.emit('real-matches:error', {
+        message: 'Unable to refresh live SportScore feed right now.',
+        at: new Date().toISOString(),
+      });
+    } finally {
+      realListPollInFlight = false;
+    }
+  }, SPORTSCORE_LIST_POLL_MS);
+  realListPollTimer.unref?.();
 }
 
 function ensureRealPoller(io: SocketIOServer) {
@@ -106,12 +166,17 @@ function ensureRealPoller(io: SocketIOServer) {
           }
         } catch (err) {
           console.warn(`[socket] SportScore poll skipped for ${matchId}:`, err instanceof Error ? err.message : err);
+          io.to(`match:${matchId}`).emit('match:error', {
+            message: 'Temporary issue refreshing live score from SportScore. Showing last received data.',
+            at: new Date().toISOString(),
+          });
         }
       }
     } finally {
       realPollInFlight = false;
     }
   }, SPORTSCORE_POLL_MS);
+  realPollTimer.unref?.();
 }
 
 let ioInstance: SocketIOServer | null = null;
@@ -185,6 +250,16 @@ export function initSocketServer(httpServer: HttpServer): SocketIOServer {
   ioInstance = io;
 
   io.on('connection', (socket) => {
+    // Start shared 60s SportScore list poller only while >= 1 viewer is connected
+    ensureRealListPoller(io);
+
+    socket.on('disconnect', () => {
+      if (io.engine.clientsCount === 0 && realListPollTimer) {
+        clearInterval(realListPollTimer);
+        realListPollTimer = null;
+      }
+    });
+
     socket.on(
       'match:join',
       async (payload: { matchId?: string; lastSeq?: number } | string) => {

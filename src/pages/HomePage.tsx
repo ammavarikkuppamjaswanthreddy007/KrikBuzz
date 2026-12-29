@@ -17,6 +17,8 @@ export function HomePage() {
   const [matches, setMatches] = useState<MatchRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [lastUpdatedAt, setLastUpdatedAt] = useState<string | null>(null);
+  const [wsState, setWsState] = useState<'CONNECTED' | 'RECONNECTING' | 'DISCONNECTED'>('DISCONNECTED');
   const [leaders, setLeaders] = useState<PlayersResponse | null>(null);
   const [news, setNews] = useState<NewsResponse | null>(null);
 
@@ -25,11 +27,12 @@ export function HomePage() {
       setLoading(true);
       setError(null);
     }
-    apiRequest<ApiEnvelope<{ matches: MatchRecord[] }>>(
+    apiRequest<ApiEnvelope<{ matches: MatchRecord[]; fetchedAt?: string }>>(
       '/api/live-cricket/matches?limit=50'
     )
       .then((res) => {
         setMatches(res.data.matches ?? []);
+        setLastUpdatedAt(res.data.fetchedAt ?? new Date().toISOString());
         setError(null);
       })
       .catch((err) => {
@@ -40,6 +43,13 @@ export function HomePage() {
               : 'Unable to load live cricket matches from SportScore right now.'
           );
           setMatches([]);
+        } else {
+          // Keep showing last good match data on transient background failures
+          setError(
+            err instanceof Error
+              ? `${err.message} Showing last received data.`
+              : 'Temporary refresh issue. Showing last received data.'
+          );
         }
       })
       .finally(() => {
@@ -50,28 +60,61 @@ export function HomePage() {
   useEffect(() => {
     loadRealMatches(false);
 
-    // Refresh genuine SportScore match list every 60s while tab is visible
+    // Fallback refresh every 60s while tab is visible (keeps data fresh even if WS is blocked)
     const timer = window.setInterval(() => {
       if (document.visibilityState === 'visible') {
         loadRealMatches(true);
       }
     }, 60_000);
 
-    // Receive pushed real-match updates immediately via Socket.IO
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        loadRealMatches(true);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    // Receive pushed real-match updates immediately via shared Socket.IO stream
     const socket = getRealtimeSocket();
+    const onConnect = () => {
+      setWsState('CONNECTED');
+      loadRealMatches(true);
+    };
+    const onDisconnect = () => setWsState('DISCONNECTED');
+    const onReconnectAttempt = () => setWsState('RECONNECTING');
     const onRealMatchUpdated = (payload: { matchId: string; match: MatchRecord }) => {
       if (!payload?.match) return;
       setMatches((prev) =>
         prev.some((m) => m.id === payload.matchId)
           ? prev.map((m) => (m.id === payload.matchId ? payload.match : m))
-          : prev
+          : [payload.match, ...prev]
       );
+      setLastUpdatedAt(payload.match.lastUpdated ?? new Date().toISOString());
+      setError(null);
     };
+    const onRealMatchesUpdated = (payload: { matches: MatchRecord[]; fetchedAt?: string }) => {
+      if (!Array.isArray(payload?.matches)) return;
+      setMatches(payload.matches);
+      setLastUpdatedAt(payload.fetchedAt ?? new Date().toISOString());
+      setError(null);
+    };
+
+    if (socket.connected) setWsState('CONNECTED');
+    else setWsState('DISCONNECTED');
+    socket.on('connect', onConnect);
+    socket.on('disconnect', onDisconnect);
+    socket.io.on('reconnect_attempt', onReconnectAttempt);
     socket.on('real-match:updated', onRealMatchUpdated);
+    socket.on('real-matches:updated', onRealMatchesUpdated);
 
     return () => {
       window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisibility);
+      socket.off('connect', onConnect);
+      socket.off('disconnect', onDisconnect);
+      socket.io.off('reconnect_attempt', onReconnectAttempt);
       socket.off('real-match:updated', onRealMatchUpdated);
+      socket.off('real-matches:updated', onRealMatchesUpdated);
     };
   }, [loadRealMatches]);
 
@@ -190,6 +233,42 @@ export function HomePage() {
                   >
                     Cricket data: SportScore
                   </a>
+                  <span
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] text-[10.5px] font-mono font-semibold ${
+                      wsState === 'CONNECTED'
+                        ? 'bg-[#e8f6ef] text-[#0c7542]'
+                        : wsState === 'RECONNECTING'
+                          ? 'bg-[#fef6e7] text-[#9b6206]'
+                          : 'bg-[#f1f5f9] text-[#475569]'
+                    }`}
+                  >
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        wsState === 'CONNECTED'
+                          ? 'bg-[#0f8a4f]'
+                          : wsState === 'RECONNECTING'
+                            ? 'bg-[#d97706]'
+                            : 'bg-[#94a3b8]'
+                      }`}
+                    />
+                    {wsState === 'CONNECTED'
+                      ? 'Live WS'
+                      : wsState === 'RECONNECTING'
+                        ? 'Reconnecting'
+                        : 'Polling'}
+                  </span>
+                  {lastUpdatedAt && (
+                    <span className="text-[11px] font-mono text-[#64748b]">
+                      Updated{' '}
+                      {new Date(lastUpdatedAt).toLocaleTimeString('en-IN', {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        hour12: true,
+                        timeZone: 'Asia/Kolkata',
+                      })}{' '}
+                      IST
+                    </span>
+                  )}
                 </div>
                 <div className="flex items-center gap-4">
                   <Link

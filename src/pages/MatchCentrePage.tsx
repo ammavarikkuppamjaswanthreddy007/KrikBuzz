@@ -568,6 +568,7 @@ export function MatchCentrePage({ matchIdOverride, initialTab }: MatchCentrePage
             }
           }
           prevScoreRef.current = nextSnap;
+          setLastFetchedAt(new Date().toISOString());
           setLiveMatch(res.match);
         }
       } finally {
