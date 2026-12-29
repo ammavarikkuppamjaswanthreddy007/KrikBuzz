@@ -33,7 +33,7 @@ export default function App() {
                   key="live"
                   initialStatus="LIVE"
                   title="Live Scores"
-                  subtitle="Live scoreboards across international Tests, ODIs, and T20Is (SQLite DEMO dataset)."
+                  subtitle="Live scoreboards across international Tests, ODIs, T20Is, and IPL."
                 />
               }
             />

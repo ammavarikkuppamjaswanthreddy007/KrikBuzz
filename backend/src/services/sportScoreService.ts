@@ -736,7 +736,7 @@ export const sportScoreService = {
       dataMode: 'REAL_API_READY',
       limitations: [
         'Strictly filtered to International Test, ODI, T20I, and IPL only (BBL, Super Smash, D3, domestic, and club matches excluded).',
-        'Scans a multi-day fixtures window (-2 days to +4 days UTC) so multi-day live Test matches and upcoming international fixtures are never missed.',
+        'Scans a multi-day fixtures window (-5 days to +4 days UTC) so all 5 days of live Test matches and upcoming international fixtures are captured.',
         'Ball-by-ball narrative commentary and fall-of-wickets are unavailable on basic free SportScore endpoints.',
         'Visible "Powered by SportScore" attribution link is required on pages showing SportScore data.',
       ],
@@ -745,8 +745,9 @@ export const sportScoreService = {
 
   /**
    * Returns strictly classified International (Test, ODI, T20I) and IPL matches
-   * combining live/recent widget feed + a multi-day fixtures window (-2d to +4d UTC)
-   * so multi-day live Tests (started yesterday UTC) and upcoming fixtures are all captured.
+   * combining live/recent widget feed + a multi-day fixtures window (-5d to +4d UTC)
+   * so all 5 days of multi-day live Tests (e.g., Boxing Day Tests starting 23:30 UTC
+   * 4-5 days ago) and upcoming international fixtures are all captured.
    */
   async listRealMatches(limit = 50): Promise<{
     matches: MatchRecord[];
@@ -759,7 +760,7 @@ export const sportScoreService = {
   }> {
     const safeLimit = Math.max(1, Math.min(50, Math.floor(limit)));
     const nowMs = Date.now();
-    const dayOffsets = [-2, -1, 0, 1, 2, 3, 4];
+    const dayOffsets = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4];
     const dates = dayOffsets.map((d) =>
       new Date(nowMs + d * 86_400_000).toISOString().slice(0, 10)
     );
@@ -769,12 +770,20 @@ export const sportScoreService = {
         `/api/widget/matches/?sport=cricket&limit=${safeLimit}`,
         MATCHES_TTL_MS
       ),
-      ...dates.map((date) =>
-        fetchJson<{ matches?: RawSportScoreMatch[]; date?: string }>(
+      ...dates.map((date, idx) => {
+        const offset = dayOffsets[idx];
+        // -2..0: 60s (matches SportScore max-age=60), -5..-3: 180s (live Tests, quota-safe), +1..+4: 300s (upcoming)
+        const ttl =
+          offset >= -2 && offset <= 0
+            ? MATCHES_TTL_MS
+            : offset < -2
+              ? 180_000
+              : STATIC_DETAIL_TTL_MS;
+        return fetchJson<{ matches?: RawSportScoreMatch[]; date?: string }>(
           `/api/v1/fixtures/?sport=cricket&date=${date}`,
-          date === dates[2] || date === dates[1] ? MATCHES_TTL_MS : STATIC_DETAIL_TTL_MS
-        ).catch(() => null)
-      ),
+          ttl
+        ).catch(() => null);
+      }),
     ]);
 
     const rawEntries: { raw: RawSportScoreMatch; fromDate?: string; priority: number }[] = [];
