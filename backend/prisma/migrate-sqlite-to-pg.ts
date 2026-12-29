@@ -37,7 +37,20 @@ if (!/^postgres(ql)?:\/\//i.test(targetUrl)) {
 function toDate(value: unknown): Date {
   if (value instanceof Date) return value;
   if (typeof value === 'number') return new Date(value);
-  if (typeof value === 'string' && value.length > 0) return new Date(value);
+  if (typeof value === 'string' && value.length > 0) {
+    const trimmed = value.trim();
+    // Numeric epoch timestamp stored as text
+    if (/^\d+$/.test(trimmed)) return new Date(Number(trimmed));
+    // SQLite CURRENT_TIMESTAMP format ("YYYY-MM-DD HH:MM:SS") is UTC without timezone marker
+    if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(\.\d+)?$/.test(trimmed)) {
+      return new Date(`${trimmed.replace(' ', 'T')}Z`);
+    }
+    // ISO date-time without timezone suffix ("YYYY-MM-DDTHH:MM:SS") -> treat as UTC
+    if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?$/.test(trimmed)) {
+      return new Date(`${trimmed}Z`);
+    }
+    return new Date(trimmed);
+  }
   return new Date();
 }
 
@@ -290,6 +303,44 @@ async function main() {
       });
     }
     console.log(`[migrate] ChatMessages migrated: ${chats.length}`);
+
+    // 8. PasswordResetTokens
+    const resetTokens = readTable(sqlite, 'PasswordResetToken');
+    for (const rt of resetTokens) {
+      const data = {
+        userId: String(rt.userId),
+        tokenHash: String(rt.tokenHash),
+        expiresAt: toDate(rt.expiresAt),
+        usedAt: toOptionalDate(rt.usedAt),
+      };
+      await pg.passwordResetToken.upsert({
+        where: { id: String(rt.id) },
+        update: data,
+        create: { id: String(rt.id), ...data, createdAt: toDate(rt.createdAt) },
+      });
+    }
+    console.log(`[migrate] PasswordResetTokens migrated: ${resetTokens.length}`);
+
+    // 9. PasswordResetOtps
+    const resetOtps = readTable(sqlite, 'PasswordResetOtp');
+    for (const ro of resetOtps) {
+      const data = {
+        userId: String(ro.userId),
+        email: String(ro.email),
+        otpHash: String(ro.otpHash),
+        attempts: Number(ro.attempts ?? 0),
+        expiresAt: toDate(ro.expiresAt),
+        usedAt: toOptionalDate(ro.usedAt),
+        recoveryTokenHash: ro.recoveryTokenHash != null ? String(ro.recoveryTokenHash) : null,
+        recoveryExpiresAt: toOptionalDate(ro.recoveryExpiresAt),
+      };
+      await pg.passwordResetOtp.upsert({
+        where: { id: String(ro.id) },
+        update: data,
+        create: { id: String(ro.id), ...data, createdAt: toDate(ro.createdAt) },
+      });
+    }
+    console.log(`[migrate] PasswordResetOtps migrated: ${resetOtps.length}`);
 
     console.log('[migrate] Migration completed cleanly with zero data loss.');
   } finally {
