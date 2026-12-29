@@ -30,14 +30,19 @@ export function SiteHeader() {
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
-    try {
-      window.localStorage.setItem('krikbuzz-theme', theme);
-    } catch {
-      // ignore storage failures
-    }
   }, [theme]);
 
-  const toggleTheme = () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  const toggleTheme = () => {
+    setTheme((prev) => {
+      const next = prev === 'dark' ? 'light' : 'dark';
+      try {
+        window.localStorage.setItem('krikbuzz-theme', next);
+      } catch {
+        // ignore storage failures
+      }
+      return next;
+    });
+  };
 
   function isNavItemActive(to: string): boolean {
     if (to === '/') return pathname === '/';

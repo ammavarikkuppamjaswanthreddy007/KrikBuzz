@@ -4,6 +4,33 @@
    KRIKBUZZ LIVE — ROYAL BLACK & ROYAL PLATINUM DESIGN TOKENS
    ============================================================================ */
 :root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --rb-bg: #F1F3F6;
+  --rb-bg-secondary: #E8ECF2;
+  --rb-card: #FFFFFF;
+  --rb-elevated: #F7F8FA;
+  --rb-accent: #315FEA;
+  --rb-accent-hover: #254ED2;
+  --rb-accent-soft: rgba(49, 95, 234, 0.10);
+  --rb-accent-border: rgba(49, 95, 234, 0.35);
+  --rb-accent-2: #527DAF;
+  --rb-text: #172033;
+  --rb-text-body: #2C374F;
+  --rb-text-muted: #657187;
+  --rb-border: #D9DFE8;
+  --rb-border-strong: #C3CCD9;
+  --rb-live: #D93645;
+  --rb-live-bg: rgba(217, 54, 69, 0.10);
+  --rb-live-border: rgba(217, 54, 69, 0.38);
+  --rb-shadow: 0 2px 12px rgba(23, 32, 51, 0.06);
+  --rb-shadow-hover: 0 8px 24px rgba(23, 32, 51, 0.10), 0 0 0 1px rgba(49, 95, 234, 0.18);
+  --rb-nav-bg: rgba(16, 23, 37, 0.95);
+  --rb-subnav-bg: rgba(247, 248, 250, 0.92);
+  --rb-scrollbar: #C3CCD9;
+  --rb-scrollbar-hover: #527DAF;
+}
+
 :root[data-theme="dark"] {
   color-scheme: dark;
   --rb-bg: #030814;
@@ -32,33 +59,6 @@
   --rb-subnav-bg: rgba(8, 19, 38, 0.88);
   --rb-scrollbar: #243B5C;
   --rb-scrollbar-hover: #168BFF;
-}
-
-:root[data-theme="light"] {
-  color-scheme: light;
-  --rb-bg: #F1F3F6;
-  --rb-bg-secondary: #E8ECF2;
-  --rb-card: #FFFFFF;
-  --rb-elevated: #F7F8FA;
-  --rb-accent: #315FEA;
-  --rb-accent-hover: #254ED2;
-  --rb-accent-soft: rgba(49, 95, 234, 0.10);
-  --rb-accent-border: rgba(49, 95, 234, 0.35);
-  --rb-accent-2: #527DAF;
-  --rb-text: #172033;
-  --rb-text-body: #2C374F;
-  --rb-text-muted: #657187;
-  --rb-border: #D9DFE8;
-  --rb-border-strong: #C3CCD9;
-  --rb-live: #D93645;
-  --rb-live-bg: rgba(217, 54, 69, 0.10);
-  --rb-live-border: rgba(217, 54, 69, 0.38);
-  --rb-shadow: 0 2px 12px rgba(23, 32, 51, 0.06);
-  --rb-shadow-hover: 0 8px 24px rgba(23, 32, 51, 0.10), 0 0 0 1px rgba(49, 95, 234, 0.18);
-  --rb-nav-bg: rgba(16, 23, 37, 0.95);
-  --rb-subnav-bg: rgba(247, 248, 250, 0.92);
-  --rb-scrollbar: #C3CCD9;
-  --rb-scrollbar-hover: #527DAF;
 }
 
 @theme {
